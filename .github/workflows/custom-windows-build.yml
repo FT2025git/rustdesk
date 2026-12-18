@@ -107,7 +107,7 @@ jobs:
             }
     steps:
       - name: Export GitHub Actions cache environment variables
-        if: ${{ false }}
+        if: ${{ true }}
         uses: actions/github-script@d7906e4ad0b1822421a7e6a35d5ca353c962f410 # v6
         with:
           script: |
@@ -238,11 +238,11 @@ jobs:
         with:
           vcpkgDirectory: C:\vcpkg
           vcpkgGitCommitId: ${{ env.VCPKG_COMMIT_ID }}
-          doNotCache: ${{ true }}
+          doNotCache: ${{ false }}
 
       - name: Restore vcpkg binary cache
         id: vcpkg-cache
-        if: ${{ false }}
+        if: ${{ true }}
         uses: ./.github/actions/vcpkg-cache-restore
         with:
           name: ${{ matrix.job.target }}
@@ -269,7 +269,7 @@ jobs:
         shell: bash
 
       - name: Save vcpkg binary cache
-        if: ${{ false && github.ref == 'refs/heads/master' }}
+        if: ${{ true }}
         uses: ./.github/actions/vcpkg-cache-save
         with:
           name: ${{ matrix.job.target }}

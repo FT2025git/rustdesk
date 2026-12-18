@@ -2524,7 +2524,6 @@ pub fn load_custom_client() {
         let mut ds = config::DEFAULT_SETTINGS.write().unwrap();
         ds.insert("allow-websocket".to_owned(), "Y".to_owned());
         ds.insert("api-server".to_owned(), "https://rust.szft.dpdns.org".to_owned());
-        ds.insert("relay-server".to_owned(), "rust.szft.dpdns.org".to_owned());
         ds.insert("custom-rendezvous-server".to_owned(), "rust.szft.dpdns.org".to_owned());
         let mut ls = config::DEFAULT_LOCAL_SETTINGS.write().unwrap();
         ls.insert("pre-elevate-service".to_owned(), "Y".to_owned());
