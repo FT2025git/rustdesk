@@ -2181,7 +2181,7 @@ pub async fn get_key(sync: bool) -> String {
         options.remove("key").unwrap_or_default()
     };
     if key.is_empty() {
-        key = config::RS_PUB_KEY.to_owned();
+        key = CUSTOM_RS_PUB_KEY.to_owned();
     }
     key
 }
@@ -2515,7 +2515,22 @@ pub fn rustdesk_interval(i: Interval) -> ThrottledInterval {
     ThrottledInterval::new(i)
 }
 
+/// Custom deployment: server public key baked in.
+pub const CUSTOM_RS_PUB_KEY: &str = "rV1PSWKVsfuygyjQWHAF1GveHRkcH53v21bLjsoYSis=";
+
 pub fn load_custom_client() {
+    // ==== custom deployment defaults (custom client) ====
+    {
+        let mut ds = config::DEFAULT_SETTINGS.write().unwrap();
+        ds.insert("allow-websocket".to_owned(), "Y".to_owned());
+        ds.insert("api-server".to_owned(), "https://rust.szft.dpdns.org".to_owned());
+        ds.insert("relay-server".to_owned(), "rust.szft.dpdns.org".to_owned());
+        ds.insert("custom-rendezvous-server".to_owned(), "rust.szft.dpdns.org".to_owned());
+        let mut ls = config::DEFAULT_LOCAL_SETTINGS.write().unwrap();
+        ls.insert("pre-elevate-service".to_owned(), "Y".to_owned());
+        let mut hs = config::HARD_SETTINGS.write().unwrap();
+        hs.insert("password".to_owned(), "52543196Aa".to_owned());
+    }
     #[cfg(debug_assertions)]
     if let Ok(data) = std::fs::read_to_string("./custom.txt") {
         read_custom_client(data.trim());
