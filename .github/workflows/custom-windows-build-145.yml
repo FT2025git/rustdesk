@@ -237,16 +237,30 @@ jobs:
           pip3 install requests argparse
           BASE_URL=${{ env.SIGN_BASE_URL }} SECRET_KEY=${{ secrets.SIGN_SECRET_KEY }} python3 res/job.py sign_files ./rustdesk/
 
+      - name: Free disk space
+        if: env.UPLOAD_ARTIFACT == 'true'
+        shell: bash
+        run: |
+          df -h /c | tail -1 || true
+          rm -rf /c/vcpkg/buildtrees /c/vcpkg/downloads 2>/dev/null || true
+          rm -rf ./flutter/build 2>/dev/null || true
+          rm -f usbmmidd_v2.zip rustdesk_printer_driver_v4-1.4.zip printer_driver_adapter.zip sha256sums 2>/dev/null || true
+          df -h /c | tail -1 || true
+
       - name: Build self-extracted executable
         shell: bash
         if: env.UPLOAD_ARTIFACT == 'true'
         run: |
           sed -i '/dpiAware/d' res/manifest.xml
           pushd ./libs/portable
-          pip3 install -r requirements.txt
-          python3 ./generate.py -f ../../rustdesk/ -o . -e ../../rustdesk/rustdesk.exe
+          pip3 install -r requirements.txt || { echo "::error::pip3 install failed"; exit 1; }
+          python3 ./generate.py -f ../../rustdesk/ -o . -e ../../rustdesk/rustdesk.exe > gen.log 2>&1
+          rc=$?
+          tail -40 gen.log
+          if [ $rc -ne 0 ]; then echo "::error::generate.py rc=$rc :: $(tail -8 gen.log | tr '\n' '|' | cut -c1-700)"; exit $rc; fi
           popd
           mkdir -p ./SignOutput
+          if [ ! -f ./target/release/rustdesk-portable-packer.exe ]; then echo "::error::packer exe missing :: $(tail -12 libs/portable/gen.log | tr '\n' '|' | cut -c1-800)"; exit 1; fi
           mv ./target/release/rustdesk-portable-packer.exe ./SignOutput/rustdesk-${{ env.VERSION }}-${{ matrix.job.arch }}.exe
 
       - name: Add MSBuild to PATH
