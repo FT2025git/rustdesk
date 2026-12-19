@@ -253,14 +253,16 @@ jobs:
         run: |
           sed -i '/dpiAware/d' res/manifest.xml
           pushd ./libs/portable
-          pip3 install -r requirements.txt || { echo "::error::pip3 install failed"; exit 1; }
+          pip3 install -r requirements.txt || { echo "::error::pip install failed"; exit 1; }
           python3 ./generate.py -f ../../rustdesk/ -o . -e ../../rustdesk/rustdesk.exe > gen.log 2>&1
           rc=$?
-          tail -40 gen.log
-          if [ $rc -ne 0 ]; then echo "::error::generate.py rc=$rc :: $(tail -8 gen.log | tr '\n' '|' | cut -c1-700)"; exit $rc; fi
+          if [ $rc -ne 0 ]; then echo "::error::gen rc=$rc $(grep -m1 -iE 'error|Traceback' gen.log | tr -d '\r' | cut -c1-60)"; exit $rc; fi
+          cargo build --release -p rustdesk-portable-packer > cargo.log 2>&1
+          crc=$?
+          if [ $crc -ne 0 ]; then echo "::error::cargo rc=$crc $(grep -m1 -E '^error' cargo.log | tr -d '\r' | cut -c1-60)"; exit $crc; fi
           popd
           mkdir -p ./SignOutput
-          if [ ! -f ./target/release/rustdesk-portable-packer.exe ]; then echo "::error::packer exe missing :: $(tail -12 libs/portable/gen.log | tr '\n' '|' | cut -c1-800)"; exit 1; fi
+          if [ ! -f ./target/release/rustdesk-portable-packer.exe ]; then echo "::error::exe not found: $(ls ./target/release | head -4 | tr '\n' ' ' | cut -c1-50)"; exit 1; fi
           mv ./target/release/rustdesk-portable-packer.exe ./SignOutput/rustdesk-${{ env.VERSION }}-${{ matrix.job.arch }}.exe
 
       - name: Add MSBuild to PATH
